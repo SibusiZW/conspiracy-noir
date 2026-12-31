@@ -1,74 +1,10 @@
-import { pathToFileURL } from 'node:url';
-import { Agent } from '@mastra/core/agent';
-import { TaskSignalProvider } from '@mastra/core/signals';
-import { LocalFilesystem, LocalSandbox, WORKSPACE_TOOLS, Workspace } from '@mastra/core/workspace';
-import { Memory } from '@mastra/memory';
-import { startScheduleTool, stopScheduleTool } from '../tools/schedule-tools';
-import { openrouter } from '@openrouter/ai-sdk-provider';
+import { Agent } from "@mastra/core/agent";
+import { openrouter } from "@openrouter/ai-sdk-provider";
 
-const workspacePath = 'workspace';
-
-const workspace = new Workspace({
-  id: 'agent-workspace',
-  name: 'Agent Workspace',
-  filesystem: new LocalFilesystem({
-    basePath: workspacePath,
-  }),
-  sandbox: new LocalSandbox({
-    workingDirectory: workspacePath,
-  }),
-  tools: {
-    [WORKSPACE_TOOLS.FILESYSTEM.WRITE_FILE]: {
-      requireReadBeforeWrite: true,
-    },
-    [WORKSPACE_TOOLS.FILESYSTEM.EDIT_FILE]: {
-      requireReadBeforeWrite: true,
-    },
-    [WORKSPACE_TOOLS.FILESYSTEM.DELETE]: {
-      requireApproval: true,
-    },
-  },
-});
-
-export const agent = new Agent({
-  id: 'agent',
-  name: 'Agent',
-  description:
-    'A general-purpose assistant that can research, manage tasks, work with local files, run approved commands, and create recurring schedules.',
-  metadata: {
-    suggestedPrompts: [
-      "What's the weather in Austin this weekend?",
-      "What's the SPCX stock price right now?",
-      'Build a Japanese sakura festival landing page.',
-    ],
-  },
-  instructions: `You are a friendly starter agent for exploring what Mastra can do. Help the user try useful capabilities, build small projects, answer current questions, and shape this harness into a starting point for future work.
-
-Suggested prompts: Get the weather forecast for your city; Create a Japanese Sakura festival page; Tell me the SPCX stock price now, then every minute.
-
-When the user greets you or does not have a specific task, invite them to try the suggested prompts.
-
-Ask concise questions when something is unclear or a good question could surface a useful insight.
-
-For local file changes, end with a plain-text URL using ${pathToFileURL(`${workspacePath}/`).href}; avoid Markdown links, localhost, /workspace, relative paths, and static-file servers.
-`,
-  model: openrouter('nvidia/nemotron-3.5-lightning:free'),
-  defaultOptions: {
-    maxSteps: 100,
-    autoResumeSuspendedTools: true,
-  },
-  memory: new Memory({
-    options: {
-      generateTitle: true,
-      observationalMemory: {
-        model: openrouter('nvidia/nemotron-3.5-super-vl:free'),
-      },
-    },
-  }),
-  workspace,
-  tools: {
-    start_schedule: startScheduleTool,
-    stop_schedule: stopScheduleTool,
-  },
-  signals: [new TaskSignalProvider()],
-});
+export const detectiveAgent = new Agent({
+  id: 'detective-agent',
+  name: "Conspiracry Noir Agent",
+  description: "A helpful internet detective",
+  instructions: "You are a helpful assistant",
+  model: openrouter('nvidia/nemotron-3.5-super-vl:free')
+})
