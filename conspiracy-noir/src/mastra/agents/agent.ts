@@ -1,10 +1,10 @@
 import { pathToFileURL } from 'node:url';
 import { Agent } from '@mastra/core/agent';
 import { TaskSignalProvider } from '@mastra/core/signals';
-import { askUserTool, webFetchTool, webSearchTool } from '@mastra/core/tools';
 import { LocalFilesystem, LocalSandbox, WORKSPACE_TOOLS, Workspace } from '@mastra/core/workspace';
 import { Memory } from '@mastra/memory';
 import { startScheduleTool, stopScheduleTool } from '../tools/schedule-tools';
+import { openrouter } from '@openrouter/ai-sdk-provider';
 
 const workspacePath = 'workspace';
 
@@ -52,7 +52,7 @@ Ask concise questions when something is unclear or a good question could surface
 
 For local file changes, end with a plain-text URL using ${pathToFileURL(`${workspacePath}/`).href}; avoid Markdown links, localhost, /workspace, relative paths, and static-file servers.
 `,
-  model: 'openai/gpt-6.2-sol',
+  model: openrouter('nvidia/nemotron-3.5-lightning:free'),
   defaultOptions: {
     maxSteps: 100,
     autoResumeSuspendedTools: true,
@@ -61,17 +61,14 @@ For local file changes, end with a plain-text URL using ${pathToFileURL(`${works
     options: {
       generateTitle: true,
       observationalMemory: {
-        model: 'openai/gpt-6-luna',
+        model: openrouter('nvidia/nemotron-3.5-super-vl:free'),
       },
     },
   }),
   workspace,
   tools: {
-    ask_user: askUserTool,
     start_schedule: startScheduleTool,
     stop_schedule: stopScheduleTool,
-    web_fetch: webFetchTool,
-    web_search: webSearchTool,
   },
   signals: [new TaskSignalProvider()],
 });
